@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuroko no Basket: Basketball Incremental</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:
+        radial-gradient(circle at top, #162a52, #070b14 65%);
+    color: white;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+header {
+    text-align: center;
+    padding: 25px;
+    background: rgba(0,0,0,.35);
+    border-bottom: 2px solid #287cff;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+header p {
+    margin: 6px 0 0;
+    color: #a9c8ff;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: rgba(20,30,55,.9);
+    border: 1px solid #28549b;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+}
+
+.stat-title {
+    color: #8eaae0;
+    font-size: 13px;
+}
+
+.stat-value {
+    font-size: 23px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: rgba(13,20,37,.95);
+    border: 1px solid #244b88;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 10px 35px rgba(0,0,0,.3);
+}
+
+.panel h2 {
+    margin-top: 0;
+    border-bottom: 1px solid #29446f;
+    padding-bottom: 10px;
+}
+
+.big-button {
+    width: 100%;
+    height: 150px;
+    border-radius: 20px;
+    background: linear-gradient(135deg,#1265d8,#23a4ff);
+    color: white;
+    font-size: 30px;
+    box-shadow: 0 8px 0 #08448f;
+    transition: .1s;
+}
+
+.big-button:hover {
+    transform: translateY(-2px);
+}
+
+.big-button:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #08448f;
+}
+
+.button {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    margin-top: 8px;
+    background: #1d5fc1;
+    color: white;
+}
+
+.button:hover {
+    background: #2879ed;
+}
+
+.button:disabled {
+    background: #303747;
+    color: #777;
+    cursor: not-allowed;
+}
+
+.player {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111b31;
+    border: 1px solid #263d67;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+}
+
+.player-name {
+    font-weight: bold;
+}
+
+.player-info {
+    color: #8ea7d1;
+    font-size: 12px;
+}
+
+.common {
+    color: #aaa;
+}
+
+.rare {
+    color: #55aaff;
+}
+
+.epic {
+    color: #b86cff;
+}
+
+.legendary {
+    color: #ffbd3c;
+}
+
+.mythic {
+    color: #ff4d8d;
+}
+
+.log {
+    height: 150px;
+    overflow-y: auto;
+    background: #080d18;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.log p {
+    margin: 4px 0;
+}
+
+.tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.tab {
+    flex: 1;
+    padding: 10px;
+    background: #16233d;
+    color: #aac3ed;
+    border-radius: 7px;
+}
+
+.tab.active {
+    background: #236fe0;
+    color: white;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.progress {
+    height: 12px;
+    background: #0a0f1c;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg,#1976ff,#63c5ff);
+    width: 0%;
+}
+
+.achievement {
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 8px;
+    background: #121b2d;
+}
+
+.achievement.unlocked {
+    border-left: 4px solid #ffd43b;
+}
+
+@media(max-width:800px) {
+    .stats {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .main {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏀 KUROKO NO BASKET</h1>
+    <p>Basketball Incremental</p>
+</header>
+
+<div class="container">
+
+<div class="stats">
+
+<div class="stat">
+    <div class="stat-title">BASKETBALL POINTS</div>
+    <div class="stat-value" id="points">0</div>
+</div>
+
+<div class="stat">
+    <div class="stat-title">POINTS / SECOND</div>
+    <div class="stat-value" id="pps">0</div>
+</div>
+
+<div class="stat">
+    <div class="stat-title">TEAM POWER</div>
+    <div class="stat-value" id="power">0</div>
+</div>
+
+<div class="stat">
+    <div class="stat-title">WIN RATE</div>
+    <div class="stat-value" id="winrate">0%</div>
+</div>
+
+</div>
+
+<div class="tabs">
+
+<button class="tab active" onclick="showTab('game',this)">
+Game
+</button>
+
+<button class="tab" onclick="showTab('team',this)">
+Team
+</button>
+
+<button class="tab" onclick="showTab('recruit',this)">
+Recruit
+</button>
+
+<button class="tab" onclick="showTab('prestige',this)">
+Prestige
+</button>
+
+<button class="tab" onclick="showTab('achievements',this)">
+Achievements
+</button>
+
+</div>
+
+
+<!-- GAME -->
+
+<div id="game" class="tab-content active">
+
+<div class="main">
+
+<div class="panel">
+
+<h2>🏀 Practice</h2>
+
+<button class="big-button" onclick="shoot()">
+🏀 SHOOT
+</button>
+
+<p>
+Points per shot:
+<strong id="clickPower">1</strong>
+</p>
+
+<button class="button" onclick="upgradeClick()">
+Upgrade Shooting — <span id="clickCost">25</span> points
+</button>
+
+</div>
+
+
+<div class="panel">
+
+<h2>🏆 Match</h2>
+
+<p>
+Opponent Power:
+<strong id="opponentPower">100</strong>
+</p>
+
+<div class="progress">
+<div class="progress-bar" id="matchProgress"></div>
+</div>
+
+<button class="button" onclick="playMatch()">
+PLAY MATCH
+</button>
+
+<div class="log" id="log"></div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- TEAM -->
+
+<div id="team" class="tab-content">
+
+<div class="panel">
+
+<h2>👥 Your Team</h2>
+
+<div id="teamList"></div>
+
+</div>
+
+</div>
+
+
+<!-- RECRUIT -->
+
+<div id="recruit" class="tab-content">
+
+<div class="main">
+
+<div class="panel">
+
+<h2>🎲 Recruit Players</h2>
+
+<p>
+Recruit a random player for:
+<strong>1,000 points</strong>
+</p>
+
+<button class="button" onclick="recruitPlayer()">
+RECRUIT
+</button>
+
+<div id="recruitResult"></div>
+
+</div>
+
+<div class="panel">
+
+<h2>⭐ Recruitment Odds</h2>
+
+<p class="common">Common — 50%</p>
+<p class="rare">Rare — 30%</p>
+<p class="epic">Epic — 15%</p>
+<p class="legendary">Legendary — 4%</p>
+<p class="mythic">Mythic — 1%</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- PRESTIGE -->
+
+<div id="prestige" class="tab-content">
+
+<div class="panel">
+
+<h2>🔄 Generation of Miracles</h2>
+
+<p>
+Reset your basketball points and upgrades to gain
+<strong>Miracle Shards</strong>.
+</p>
+
+<p>
+Current shards:
+<strong id="shards">0</strong>
+</p>
+
+<p>
+Prestige reward:
+<strong id="prestigeReward">0</strong>
+shards
+</p>
+
+<button class="button" onclick="prestige()">
+ENTER A NEW GENERATION
+</button>
+
+<hr>
+
+<h3>Permanent Upgrades</h3>
+
+<button class="button" onclick="buyPrestigeUpgrade('multiplier')">
+Team Multiplier — Cost: 5 shards
+</button>
+
+<button class="button" onclick="buyPrestigeUpgrade('offline')">
+Offline Training — Cost: 10 shards
+</button>
+
+</div>
+
+</div>
+
+
+<!-- ACHIEVEMENTS -->
+
+<div id="achievements" class="tab-content">
+
+<div class="panel">
+
+<h2>🏅 Achievements</h2>
+
+<div id="achievementList"></div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+//////////////////////////////////////////////////////
+// GAME DATA
+//////////////////////////////////////////////////////
+
+let game = {
+
+    points: 0,
+
+    totalPoints: 0,
+
+    clickPower: 1,
+
+    clickLevel: 0,
+
+    clickCost: 25,
+
+    shards: 0,
+
+    multiplier: 1,
+
+    offlineMultiplier: 1,
+
+    wins: 0,
+
+    losses: 0,
+
+    matches: 0,
+
+    opponent: 100,
+
+    players: {},
+
+    lastSave: Date.now(),
+
+    achievements: {}
+
+};
+
+
+//////////////////////////////////////////////////////
+// PLAYER DATABASE
+//////////////////////////////////////////////////////
+
+const players = [
+
+{
+    name:"Kuroko Tetsuya",
+    rarity:"Mythic",
+    power:500,
+    income:15
+},
+
+{
+    name:"Kagami Taiga",
+    rarity:"Legendary",
+    power:450,
+    income:12
+},
+
+{
+    name:"Aomine Daiki",
+    rarity:"Mythic",
+    power:600,
+    income:18
+},
+
+{
+    name:"Akashi Seijuro",
+    rarity:"Mythic",
+    power:700,
+    income:22
+},
+
+{
+    name:"Midorima Shintaro",
+    rarity:"Legendary",
+    power:480,
+    income:14
+},
+
+{
+    name:"Murasakibara Atsushi",
+    rarity:"Legendary",
+    power:550,
+    income:16
+},
+
+{
+    name:"Kise Ryota",
+    rarity:"Epic",
+    power:400,
+    income:10
+},
+
+{
+    name:"Hyuga Junpei",
+    rarity:"Rare",
+    power:220,
+    income:5
+},
+
+{
+    name:"Izuki Shun",
+    rarity:"Rare",
+    power:180,
+    income:4
+},
+
+{
+    name:"Kiyoshi Teppei",
+    rarity:"Epic",
+    power:350,
+    income:8
+},
+
+{
+    name:"Kasamatsu Yukio",
+    rarity:"Rare",
+    power:210,
+    income:5
+},
+
+{
+    name:"Takao Kazunari",
+    rarity:"Rare",
+    power:200,
+    income:5
+}
+
+];
+
+
+//////////////////////////////////////////////////////
+// UTILITIES
+//////////////////////////////////////////////////////
+
+function format(num) {
+
+    if(num < 1000)
+        return Math.floor(num);
+
+    if(num < 1000000)
+        return (num/1000).toFixed(1)+"K";
+
+    if(num < 1000000000)
+        return (num/1000000).toFixed(1)+"M";
+
+    if(num < 1000000000000)
+        return (num/1000000000).toFixed(1)+"B";
+
+    return (num/1000000000000).toFixed(1)+"T";
+}
+
+
+function log(message) {
+
+    const box = document.getElementById("log");
+
+    const p = document.createElement("p");
+
+    p.innerHTML = message;
+
+    box.prepend(p);
+
+}
+
+
+//////////////////////////////////////////////////////
+// CLICKING
+//////////////////////////////////////////////////////
+
+function shoot() {
+
+    let amount =
+        game.clickPower *
+        game.multiplier;
+
+    game.points += amount;
+
+    game.totalPoints += amount;
+
+    checkAchievements();
+
+    update();
+
+}
+
+
+function upgradeClick() {
+
+    if(game.points < game.clickCost)
+        return;
+
+    game.points -= game.clickCost;
+
+    game.clickLevel++;
+
+    game.clickPower =
+        Math.floor(
+            game.clickPower * 1.35
+        ) + 1;
+
+    game.clickCost =
+        Math.floor(
+            game.clickCost * 1.6
+        );
+
+    log(
+        "🏀 Shooting improved!"
+    );
+
+    update();
+
+}
+
+
+//////////////////////////////////////////////////////
+// PLAYER INCOME
+//////////////////////////////////////////////////////
+
+function getPPS() {
+
+    let income = 0;
+
+    for(const id in game.players) {
+
+        const player = players[id];
+
+        income +=
+            player.income *
+            game.players[id];
+
+    }
+
+    return income * game.multiplier;
+
+}
+
+
+//////////////////////////////////////////////////////
+// TEAM POWER
+//////////////////////////////////////////////////////
+
+function getTeamPower() {
+
+    let power = 0;
+
+    for(const id in game.players) {
+
+        const player = players[id];
+
+        power +=
+            player.power *
+            game.players[id];
+
+    }
+
+    return Math.floor(
+        power * game.multiplier
+    );
+
+}
+
+
+//////////////////////////////////////////////////////
+// RECRUITMENT
+//////////////////////////////////////////////////////
+
+function getRarity() {
+
+    const roll = Math.random()*100;
+
+    if(roll < 1)
+        return "Mythic";
+
+    if(roll < 5)
+        return "Legendary";
+
+    if(roll < 20)
+        return "Epic";
+
+    if(roll < 50)
+        return "Rare";
+
+    return "Common";
+
+}
+
+
+function recruitPlayer() {
+
+    if(game.points < 1000)
+        return;
+
+    game.points -= 1000;
+
+    const rarity =
+        getRarity();
+
+    const possible =
+        players.filter(
+            p => p.rarity === rarity
+        );
+
+    const player =
+        possible[
+            Math.floor(
+                Math.random()*possible.length
+            )
+        ];
+
+    const id =
+        players.indexOf(player);
+
+    if(!game.players[id])
+        game.players[id] = 0;
+
+    game.players[id]++;
+
+    document.getElementById(
+        "recruitResult"
+    ).innerHTML =
+        `<h3 class="${rarity.toLowerCase()}">
+        ⭐ ${player.name}
+        </h3>
+        <p>${rarity} Player</p>`;
+
+    log(
+        `🎲 Recruited <strong>${player.name}</strong>!`
+    );
+
+    update();
+
+}
+
+
+//////////////////////////////////////////////////////
+// MATCHES
+//////////////////////////////////////////////////////
+
+function playMatch() {
+
+    const power =
+        getTeamPower();
+
+    game.matches++;
+
+    const chance =
+        power /
+        (power + game.opponent);
+
+    const roll =
+        Math.random();
+
+    if(roll < chance) {
+
+        const reward =
+            game.opponent * 5;
+
+        game.points += reward;
+
+        game.totalPoints += reward;
+
+        game.wins++;
+
+        log(
+            `🏆 <strong>VICTORY!</strong> +${format(reward)} points`
+        );
+
+    } else {
+
+        game.losses++;
+
+        log(
+            `💀 You lost against the opponent!`
+        );
+
+    }
+
+    game.opponent =
+        Math.floor(
+            game.opponent *
+            (1.15 + Math.random()*.15)
+        );
+
+    update();
+
+}
+
+
+//////////////////////////////////////////////////////
+// PRESTIGE
+//////////////////////////////////////////////////////
+
+function prestigeReward() {
+
+    return Math.floor(
+        Math.sqrt(
+            game.totalPoints / 100000
+        )
+    );
+
+}
+
+
+function prestige() {
+
+    const reward =
+        prestigeReward();
+
+    if(reward < 1)
+        return;
+
+    game.shards += reward;
+
+    game.points = 0;
+
+    game.totalPoints = 0;
+
+    game.clickPower = 1;
+
+    game.clickLevel = 0;
+
+    game.clickCost = 25;
+
+    game.players = {};
+
+    game.opponent = 100;
+
+    log(
+        `🔄 ENTERED A NEW GENERATION! +${reward} Miracle Shards`
+    );
+
+    update();
+
+}
+
+
+//////////////////////////////////////////////////////
+// PRESTIGE UPGRADES
+//////////////////////////////////////////////////////
+
+function buyPrestigeUpgrade(type) {
+
+    if(type === "multiplier") {
+
+        if(game.shards < 5)
+            return;
+
+        game.shards -= 5;
+
+        game.multiplier += .25;
+
+        log(
+            "⭐ Team multiplier increased!"
+        );
+
+    }
+
+    if(type === "offline") {
+
+        if(game.shards < 10)
+            return;
+
+        game.shards -= 10;
+
+        game.offlineMultiplier += .5;
+
+        log(
+            "💤 Offline training improved!"
+        );
+
+    }
+
+    update();
+
+}
+
+
+//////////////////////////////////////////////////////
+// ACHIEVEMENTS
+//////////////////////////////////////////////////////
+
+const achievements = [
+
+{
+    id:"first",
+    name:"First Shot",
+    description:"Shoot the ball once.",
+    check:()=>game.totalPoints>=1
+},
+
+{
+    id:"thousand",
+    name:"Starting Five",
+    description:"Earn 1,000 points.",
+    check:()=>game.totalPoints>=1000
+},
+
+{
+    id:"million",
+    name:"Generation of Miracles",
+    description:"Earn 1,000,000 points.",
+    check:()=>game.totalPoints>=1000000
+},
+
+{
+    id:"recruit",
+    name:"Scout",
+    description:"Recruit a player.",
+    check:()=>Object.keys(game.players).length>=1
+},
+
+{
+    id:"team",
+    name:"Full Court",
+    description:"Have 5 different players.",
+    check:()=>Object.keys(game.players).length>=5
+},
+
+{
+    id:"winner",
+    name:"Victory",
+    description:"Win 10 matches.",
+    check:()=>game.wins>=10
+}
+
+];
+
+
+function checkAchievements() {
+
+    for(const achievement of achievements) {
+
+        if(
+            !game.achievements[achievement.id] &&
+            achievement.check()
+        ) {
+
+            game.achievements[
+                achievement.id
+            ] = true;
+
+            log(
+                `🏅 Achievement unlocked: ${achievement.name}`
+            );
+
+        }
+
+    }
+
+}
+
+
+//////////////////////////////////////////////////////
+// TEAM DISPLAY
+//////////////////////////////////////////////////////
+
+function updateTeam() {
+
+    const container =
+        document.getElementById("teamList");
+
+    container.innerHTML = "";
+
+    for(const id in game.players) {
+
+        const player =
+            players[id];
+
+        const amount =
+            game.players[id];
+
+        const div =
+            document.createElement("div");
+
+        div.className = "player";
+
+        div.innerHTML = `
+
+            <div>
+
+                <div class="player-name ${player.rarity.toLowerCase()}">
+                    ${player.name}
+                </div>
+
+                <div class="player-info">
+                    ${player.rarity}
+                    • Power ${player.power}
+                    • ${player.income}/sec
+                </div>
+
+            </div>
+
+            <strong>x${amount}</strong>
+
+        `;
+
+        container.appendChild(div);
+
+    }
+
+    if(Object.keys(game.players).length === 0) {
+
+        container.innerHTML =
+            "<p>No players recruited yet.</p>";
+
+    }
+
+}
+
+
+//////////////////////////////////////////////////////
+// ACHIEVEMENT DISPLAY
+//////////////////////////////////////////////////////
+
+function updateAchievements() {
+
+    const container =
+        document.getElementById(
+            "achievementList"
+        );
+
+    container.innerHTML = "";
+
+    for(const achievement of achievements) {
+
+        const unlocked =
+            game.achievements[
+                achievement.id
+            ];
+
+        const div =
+            document.createElement("div");
+
+        div.className =
+            "achievement " +
+            (unlocked ? "unlocked" : "");
+
+        div.innerHTML = `
+
+        <strong>
+        ${unlocked ? "🏆" : "🔒"}
+        ${achievement.name}
+        </strong>
+
+        <br>
+
+        <small>
+        ${achievement.description}
+        </small>
+
+        `;
+
+        container.appendChild(div);
+
+    }
+
+}
+
+
+//////////////////////////////////////////////////////
+// UI
+//////////////////////////////////////////////////////
+
+function update() {
+
+    document.getElementById(
+        "points"
+    ).textContent =
+        format(game.points);
+
+    document.getElementById(
+        "pps"
+    ).textContent =
+        format(getPPS());
+
+    document.getElementById(
+        "power"
+    ).textContent =
+        format(getTeamPower());
+
+    document.getElementById(
+        "clickPower"
+    ).textContent =
+        format(game.clickPower);
+
+    document.getElementById(
+        "clickCost"
+    ).textContent =
+        format(game.clickCost);
+
+    document.getElementById(
+        "shards"
+    ).textContent =
+        game.shards;
+
+    document.getElementById(
+        "prestigeReward"
+    ).textContent =
+        prestigeReward();
+
+    document.getElementById(
+        "opponentPower"
+    ).textContent =
+        format(game.opponent);
+
+    const totalMatches =
+        game.wins + game.losses;
+
+    const winrate =
+        totalMatches === 0
+        ? 0
+        : Math.floor(
+            game.wins /
+            totalMatches *
+            100
+        );
+
+    document.getElementById(
+        "winrate"
+    ).textContent =
+        winrate + "%";
+
+    updateTeam();
+
+    updateAchievements();
+
+    checkAchievements();
+
+}
+
+
+//////////////////////////////////////////////////////
+// TABS
+//////////////////////////////////////////////////////
+
+function showTab(id, button) {
+
+    document.querySelectorAll(
+        ".tab-content"
+    ).forEach(
+        x => x.classList.remove("active")
+    );
+
+    document.querySelectorAll(
+        ".tab"
+    ).forEach(
+        x => x.classList.remove("active")
+    );
+
+    document.getElementById(
+        id
+    ).classList.add("active");
+
+    button.classList.add("active");
+
+}
+
+
+//////////////////////////////////////////////////////
+// AUTO INCOME
+//////////////////////////////////////////////////////
+
+setInterval(() => {
+
+    const income =
+        getPPS();
+
+    game.points += income;
+
+    game.totalPoints += income;
+
+    checkAchievements();
+
+    update();
+
+},1000);
+
+
+//////////////////////////////////////////////////////
+// SAVE
+//////////////////////////////////////////////////////
+
+function saveGame() {
+
+    game.lastSave = Date.now();
+
+    localStorage.setItem(
+        "kurokoIncremental",
+        JSON.stringify(game)
+    );
+
+}
+
+
+function loadGame() {
+
+    const saved =
+        localStorage.getItem(
+            "kurokoIncremental"
+        );
+
+    if(!saved)
+        return;
+
+    try {
+
+        const old =
+            JSON.parse(saved);
+
+        game =
+            Object.assign(
+                game,
+                old
+            );
+
+        //////////////////////////////////////////////////
+        // OFFLINE EARNINGS
+        //////////////////////////////////////////////////
+
+        const elapsed =
+            (Date.now() -
+            game.lastSave) / 1000;
+
+        const capped =
+            Math.min(
+                elapsed,
+                60*60*8
+            );
+
+        const offline =
+            getPPS() *
+            capped *
+            game.offlineMultiplier;
+
+        if(offline > 0) {
+
+            game.points += offline;
+
+            game.totalPoints += offline;
+
+            log(
+                `💤 Your team trained while you were gone! +${format(offline)} points`
+            );
+
+        }
+
+    } catch(e) {
+
+        console.log(
+            "Save corrupted."
+        );
+
+    }
+
+}
+
+
+//////////////////////////////////////////////////////
+// START GAME
+//////////////////////////////////////////////////////
+
+loadGame();
+
+update();
+
+setInterval(
+    saveGame,
+    5000
+);
+
+window.addEventListener(
+    "beforeunload",
+    saveGame
+);
+
+</script>
+
+</body>
+</html>
